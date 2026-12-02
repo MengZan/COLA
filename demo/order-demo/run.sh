@@ -7,6 +7,13 @@ cd "$(dirname "$0")"
 DEMO_DIR="$(pwd)"
 REPO_ROOT="$(cd ../.. && pwd)"
 
+MAIN_CLASS=com.example.cola.order.start.Main
+case "${1:-}" in
+  "") ;;
+  --test) MAIN_CLASS=com.example.cola.order.OrderServiceTest ;;
+  *) echo "Usage: $0 [--test]" >&2; exit 2 ;;
+esac
+
 # --- 找到一套 JDK ---
 if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/javac" ]; then
   JAVAC="$JAVA_HOME/bin/javac"; JAVA="$JAVA_HOME/bin/java"
@@ -61,8 +68,11 @@ mkdir -p target/classes
   find "$REPO_ROOT/cola-statemachine/src/main/java" -name '*.java'
   find "$DEMO_DIR/stubs/src/main/java" -name '*.java'
   find "$DEMO_DIR/src/main/java" -name '*.java'
+  if [ "$MAIN_CLASS" = com.example.cola.order.OrderServiceTest ]; then
+    find "$DEMO_DIR/src/test/java" -name '*.java'
+  fi
 } > target/sources.txt
 echo "Compiling $(grep -c . target/sources.txt) java files ..."
 env -i HOME="$HOME" PATH=/usr/bin:/bin "$JAVAC" -encoding UTF-8 -nowarn -d target/classes @target/sources.txt
-echo "Compile OK. Running demo ..."
-env -i HOME="$HOME" PATH=/usr/bin:/bin "$JAVA" -Dfile.encoding=UTF-8 -cp target/classes com.example.cola.order.start.Main
+echo "Compile OK. Running $MAIN_CLASS ..."
+env -i HOME="$HOME" PATH=/usr/bin:/bin "$JAVA" -Dfile.encoding=UTF-8 -cp target/classes "$MAIN_CLASS"
