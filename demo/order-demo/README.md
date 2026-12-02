@@ -26,6 +26,19 @@ cd demo/order-demo
 
 > 为什么不用 Maven？上游 `pom.xml` 把 gpg 签名绑定在默认 `verify` 阶段且年代久远，本地构建步骤繁琐；对这个 Demo 而言 `javac` 直编同一批源码最直观。本 Demo 已在 OpenJDK 1.8.0_152（AOSP 预编译 JDK）上验证通过；源码只使用 Java 8 语言特性，其它 JDK 8+ 理论可行（`stubs` 已补齐高版本 JDK 里移走的 `javax.annotation.Resource`），但未逐版本验证。
 
+## 回归测试
+
+```bash
+cd demo/order-demo
+./run.sh --test
+```
+
+测试源码：`src/test/java/com/example/cola/order/OrderServiceTest.java`。
+
+用例验证「未支付订单不能发货」：先通过服务创建待支付订单，再请求发货，断言返回 `B_ORDER_stateIllegal`；随后重新查询同一订单，确认存储状态仍为 `WAIT_PAY`。
+
+测试复用真实的扩展点、状态机、异常处理与内存 Gateway，无需 JUnit 或额外依赖。断言失败会抛出 `AssertionError` 并以非零退出码结束，不依赖 JVM 的 `-ea` 开关。测试以独立 JVM 运行，避免与演示入口重复注册同名状态机；不传 `--test` 时仍运行原有 Demo。
+
 ## 目录结构与 COLA 模块的对应关系
 
 Demo 为方便 `javac` 直编收成单一源码树，包结构与脚手架生成的模块一一对应：
